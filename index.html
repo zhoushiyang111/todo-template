@@ -1,0 +1,128 @@
+<!-- ex-vue2-4-2.html -->
+<!doctype html>
+<html lang="en">
+
+<head>
+	<meta charset="UTF-8">
+	<title>待办事项助手-MyToDos</title>
+	<!-- 引入vue.js和style.css文件 -->
+	<link rel="stylesheet" href="./css/style.css" type="text/css" />
+	<script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+</head>
+
+<body>
+	<div class="container" id="app">
+		<div class="header">
+			<img src="./img/todo-done-small.jpg" alt="Logo" class="logo">
+			<h3>MyToDos</h3>
+		</div>
+		<fieldset id="">
+			<legend>待办事项管理助手</legend>
+			<!-- 完成相关属性和事件绑定 -->
+			<input type="text" v-model="newTask" @keyup.enter="addTask" placeholder="请输入待办事项">
+			<button id="append" class="btn1" @click="addTask">添加</button>
+			<!-- 显示相关待办信息 -->
+			<ol>
+				<!-- v-for循环遍历待办事项数组中的数据 -->
+				<li v-for="(task, index) in filteredTasks" :key="task.id">
+					<!-- 通过复选框来区分设置待办事项是否完成 -->
+					<!-- 通过CSS样式区分显示完成的待办事项 -->
+					<!-- 设置单击“X”删除该待办事项 -->
+					<label>
+						<span class="task-number">{{ index + 1 }}.</span>
+						<input type="checkbox" v-model="task.done">
+					</label>
+					<span :class="{ doneClass: task.done }">{{ task.desc }}</span>
+					<span class="cancelClass" @click="deleteTask(task.id)">x</span>
+				</li>
+			</ol>
+			<!-- 待办事项分类统计显示 -->
+			<footer>
+				<!-- 动态切换显示项目总数/剩余待完成事项数 -->
+				<span>剩余 {{ remainingCount }} 项</span>
+				<span>共有 {{ tasks.length }} 项</span>
+				<button class="btn1" :class="{ active: status === 'ALL' }" @click="setStatus('ALL')">全部</button>
+				<button class="btn1" :class="{ active: status === 'ACTIVE' }" @click="setStatus('ACTIVE')">待完成</button>
+				<button class="btn1" :class="{ active: status === 'COMPLETED' }" @click="setStatus('COMPLETED')">已完成</button>
+				<button class="btn1" @click="clearCompleted">清除完成</button>
+				<!-- 设置分类显示不同待办事项的按钮,也可以使用超链接来完成同样的功能-->
+			</footer>
+	</fieldset>
+	</div>
+	<script>
+		// 定义Vue实例及相关选项
+		const { createApp, ref, computed } = Vue
+		let app = createApp({
+			setup() {
+				const tasks = ref([
+					{ id: 0, desc: '8:10~9:40在4302教室上课', done: false },
+					{ id: 1, desc: '10:00在会议室开会', done: false }
+				])
+				const taskNo = ref(2)
+				const newTask = ref('')
+				const status = ref('ALL')
+
+				// 添加任务
+				const addTask = () => {
+					if (newTask.value.trim()) {
+						tasks.value.push({
+							id: taskNo.value++,
+							desc: newTask.value.trim(),
+							done: false
+						})
+						newTask.value = ''
+					}
+				}
+
+				// 删除任务
+				const deleteTask = (id) => {
+					tasks.value = tasks.value.filter(task => task.id !== id)
+				}
+
+				// 设置状态
+				const setStatus = (newStatus) => {
+					status.value = newStatus
+				}
+
+				// 清除完成的任务
+				const clearCompleted = () => {
+					tasks.value = tasks.value.filter(task => !task.done)
+				}
+
+				// 计算剩余任务数
+				const remainingCount = computed(() => {
+					return tasks.value.filter(task => !task.done).length
+				})
+
+				// 计算过滤后的任务
+				const filteredTasks = computed(() => {
+					switch (status.value) {
+						case 'ACTIVE':
+							return tasks.value.filter(task => !task.done)
+						case 'COMPLETED':
+							return tasks.value.filter(task => task.done)
+						default:
+							return tasks.value
+					}
+				})
+
+				return {
+					tasks,
+					taskNo,
+					newTask,
+					status,
+					addTask,
+					deleteTask,
+					setStatus,
+					clearCompleted,
+					remainingCount,
+					filteredTasks
+				}
+			}
+		})
+		app.mount("#app")
+
+	</script>
+</body>
+
+</html>
